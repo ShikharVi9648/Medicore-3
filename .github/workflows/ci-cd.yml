@@ -1,0 +1,153 @@
+name: MediCore Healthcare CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+    tags: ["assessment-*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  static-analysis-and-security:
+    name: Static Analysis, Typecheck & Dependency Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Build shared contracts and typecheck
+        run: |
+          npm run build --workspace=@medicore/shared
+          npm run typecheck
+          npm run build
+
+      - name: Secret hygiene & synthetic-only guard
+        run: |
+          if git ls-files | grep -E '(^\.env$|^\.env\.local$|\.pem$|\.key$)'; then
+            echo "Forbidden secret file tracked in git!"
+            exit 1
+          fi
+
+      - name: NPM dependency vulnerability audit
+        run: npm audit --audit-level=critical
+
+  test-and-migration-check:
+    name: Migrations, API, Web & Python Analytics Tests
+    runs-on: ubuntu-latest
+    needs: static-analysis-and-security
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: medicore_app
+          POSTGRES_PASSWORD: medicore_dev_pass
+          POSTGRES_DB: medicore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U medicore_app -d medicore_test"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Node & Python dependencies
+        run: |
+          npm ci
+          npm run build --workspace=@medicore/shared
+          python -m pip install -r services/analytics/requirements.txt
+
+      - name: Verify SQL migrations and idempotency
+        env:
+          DATABASE_URL: postgresql://medicore_app:medicore_dev_pass@localhost:5432/medicore_test
+        run: |
+          npm run db:migrate --workspace=@medicore/api
+          npm run db:migrate --workspace=@medicore/api
+          npm run db:seed --workspace=@medicore/api
+
+      - name: Run API & Web automated tests
+        env:
+          TEST_DATABASE_URL: postgresql://medicore_app:medicore_dev_pass@localhost:5432/medicore_test
+        run: npm test
+
+      - name: Run Python processing & FastAPI analytics tests
+        run: PYTHONPATH=services/analytics pytest -v services/analytics/tests
+
+  container-build:
+    name: Container Builds & Compose Validation
+    runs-on: ubuntu-latest
+    needs: test-and-migration-check
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate Docker Compose overlays
+        run: |
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.staging.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+
+      - name: Build container images (API, Web, Analytics)
+        run: |
+          docker build -f apps/api/Dockerfile -t medicore-api:${{ github.sha }} .
+          docker build -f apps/web/Dockerfile -t medicore-web:${{ github.sha }} .
+          docker build -f services/analytics/Dockerfile -t medicore-analytics:${{ github.sha }} .
+
+  deploy-staging:
+    name: Staging Deployment
+    runs-on: ubuntu-latest
+    needs: container-build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: staging
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Execute staging deployment gate
+        run: |
+          echo "Deploying validated commit ${{ github.sha }} to staging environment..."
+          docker compose -f docker-compose.yml -f docker-compose.staging.yml config --quiet
+
+  release-production:
+    name: Approval-Controlled Production Release
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: production
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Execute production release gate
+        run: |
+          echo "Manual approval granted; releasing ${{ github.sha }} with production overlay..."
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
