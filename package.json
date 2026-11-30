@@ -1,0 +1,26 @@
+{
+  "name": "medicore",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MediCore - Hospital, Appointment & Patient Care Management Platform (Synthetic Data Only)",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,green \"npm run dev --workspace=@medicore/api\" \"npm run dev --workspace=@medicore/web\"",
+    "dev:api": "npm run dev --workspace=@medicore/api",
+    "dev:web": "npm run dev --workspace=@medicore/web",
+    "build": "npm run build --workspace=@medicore/shared && npm run build --workspace=@medicore/api && npm run build --workspace=@medicore/web",
+    "test": "npm run test --workspace=@medicore/api && npm run test --workspace=@medicore/web",
+    "test:api": "npm run test --workspace=@medicore/api",
+    "test:web": "npm run test --workspace=@medicore/web",
+    "lint": "npm run lint --workspace=@medicore/api && npm run lint --workspace=@medicore/web",
+    "typecheck": "npm run typecheck --workspace=@medicore/shared && npm run typecheck --workspace=@medicore/api && npm run typecheck --workspace=@medicore/web"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "playwright-core": "^1.65.1",
+    "typescript": "^5.8.2"
+  }
+}

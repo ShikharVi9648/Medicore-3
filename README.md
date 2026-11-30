@@ -1,1 +1,41 @@
-# Medicore-3
+# MediCore — Hospital, Appointment & Patient Care Management Platform
+
+> **Disclaimer:** Synthetic patient data and sandbox integrations only. No real patient records, real payment credentials, or personal data are used.
+
+## Architecture Overview
+
+MediCore is structured as a modular monorepo covering all 15 hands-on assessments:
+
+- `apps/web` — Next.js App Router + TypeScript + Tailwind CSS + TanStack Query frontend
+- `apps/api` — Node.js + Express + TypeScript + Zod + JWT/RBAC primary business API (transitioning to PostgreSQL + Prisma in Assessments 02–03)
+- `packages/shared` — Shared TypeScript contracts and Zod validation schemas
+- `services/analytics` — Python 3 + FastAPI clinical data processing & analytics service (Assessments 05–06)
+- `assessments/` — Per-assessment documentation (`README.md`), test outputs, diagrams, and review evidence
+
+## Assessments Progress
+
+| # | Assessment | Status | Evidence |
+|---|------------|--------|----------|
+| 01 | Healthcare role-based frontend | Completed | [Assessment 01](./assessments/01-role-based-frontend/README.md) |
+| 02 | Hospital backend APIs | Planned | — |
+| 03 | Clinical relational database | Planned | — |
+| 04 | Clinical data security | Planned | — |
+| 05 | Python clinical data processing | Planned | — |
+| 06 | FastAPI clinical analytics | Planned | — |
+| 07 | Appointment and care workflow engine | Planned | — |
+| 08 | Healthcare interoperability | Planned | — |
+| 09 | Docker healthcare environment | Planned | — |
+| 10 | Git and clinical change review | Planned | — |
+| 11 | Healthcare CI/CD | Planned | — |
+| 12 | Privacy and workflow testing | Planned | — |
+| 13 | Healthcare API documentation | Planned | — |
+| 14 | Secure hospital deployment | Planned | — |
+| 15 | Healthcare incident simulation | Planned | — |
+
+## Quickstart
+
+```bash
+cp .env.example .env
+npm install
+npm run dev
+```
