@@ -8,6 +8,7 @@ import { labsRouter } from './labsRoutes';
 import { patientsRouter } from './patientsRoutes';
 import { prescriptionsRouter } from './prescriptionsRoutes';
 import { providersRouter } from './providersRoutes';
+import { waitlistRouter } from './waitlistRoutes';
 
 export const portalRouter = Router();
 
@@ -15,6 +16,7 @@ portalRouter.use(authenticate);
 portalRouter.use(patientsRouter);
 portalRouter.use(providersRouter);
 portalRouter.use(appointmentsRouter);
+portalRouter.use(waitlistRouter);
 portalRouter.use(encountersRouter);
 portalRouter.use(prescriptionsRouter);
 portalRouter.use(labsRouter);

@@ -15,6 +15,7 @@ import {
   hasClinicalRelationshipAndConsent,
   recordAuditEvent,
 } from '../services/authorizationService';
+import { assertEncounterTransition } from '../services/workflowEngine';
 
 export const encountersRouter = Router();
 
@@ -191,10 +192,13 @@ encountersRouter.patch(
       }
 
       const input = updateEncounterSchema.parse(req.body);
+      if (input.status !== undefined) {
+        assertEncounterTransition(encounter.status, input.status);
+        encounter.status = input.status;
+      }
       if (input.diagnosisCode !== undefined) encounter.diagnosisCode = input.diagnosisCode;
       if (input.diagnosisSummary !== undefined) encounter.diagnosisSummary = input.diagnosisSummary;
       if (input.clinicalNotes !== undefined) encounter.clinicalNotes = input.clinicalNotes;
-      if (input.status !== undefined) encounter.status = input.status;
 
       recordAuditEvent({
         actor: user,

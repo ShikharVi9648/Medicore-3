@@ -9,6 +9,7 @@ import {
   PrescriptionView,
   ProviderScheduleView,
   UserRole,
+  WaitlistEntryView,
 } from '@medicore/shared';
 
 export interface StoredUser {
@@ -50,6 +51,7 @@ export interface SyntheticDatabase {
   providerSchedules: ProviderScheduleView[];
   patients: PatientSummary[];
   appointments: AppointmentView[];
+  waitlist: WaitlistEntryView[];
   encounters: ClinicalEncounterView[];
   prescriptions: PrescriptionView[];
   labOrders: LabOrderView[];
@@ -278,6 +280,7 @@ function createInitialData(): SyntheticDatabase {
         reason: 'Synthetic outpatient consultation',
       },
     ],
+    waitlist: [],
     encounters: [
       {
         id: 'enc-001',
@@ -469,6 +472,7 @@ export function resetSyntheticStore(): void {
   db.users = fresh.users;
   db.patients = fresh.patients;
   db.appointments = fresh.appointments;
+  db.waitlist = fresh.waitlist;
   db.encounters = fresh.encounters;
   db.prescriptions = fresh.prescriptions;
   db.labOrders = fresh.labOrders;

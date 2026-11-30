@@ -11,6 +11,7 @@ import { paginateItems } from '../lib/pagination';
 import { sendSuccess } from '../lib/response';
 import { requireRoles } from '../middleware/auth';
 import { recordAuditEvent } from '../services/authorizationService';
+import { getBookableSlotsForDate } from '../services/workflowEngine';
 
 export const providersRouter = Router();
 
@@ -72,6 +73,38 @@ providersRouter.get(
 
       const paged = paginateItems(schedules, req.query);
       sendSuccess(res, { schedules: paged.items }, 200, paged.meta);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+providersRouter.get(
+  '/providers/:id/availability',
+  requireRoles('RECEPTIONIST', 'DOCTOR', 'NURSE', 'ADMIN', 'PATIENT'),
+  (req, res, next) => {
+    try {
+      const provider = db.providers.find((p) => p.id === req.params.id);
+      if (!provider) {
+        throw new NotFoundError('Provider not found');
+      }
+
+      const date =
+        typeof req.query.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date)
+          ? req.query.date
+          : '2026-12-01';
+      const timezone =
+        typeof req.query.timezone === 'string' && req.query.timezone.trim()
+          ? req.query.timezone.trim()
+          : 'UTC';
+
+      const slots = getBookableSlotsForDate(provider.id, date, timezone);
+      sendSuccess(res, {
+        providerId: provider.id,
+        date,
+        timezone,
+        slots,
+      });
     } catch (err) {
       next(err);
     }
