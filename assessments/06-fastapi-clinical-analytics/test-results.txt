@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Users/shikharvish/Documents/Tanaya/Medicore 3/services/analytics/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/shikharvish/Documents/Tanaya/Medicore 3
+plugins: anyio-4.12.1
+collecting ... collected 6 items
+
+services/analytics/tests/test_fastapi_analytics.py::test_health_and_internal_token_authorization PASSED [ 16%]
+services/analytics/tests/test_fastapi_analytics.py::test_utilization_wait_time_lab_turnaround_and_population_endpoints PASSED [ 33%]
+services/analytics/tests/test_fastapi_analytics.py::test_validation_error_and_api_latency_benchmark PASSED [ 50%]
+services/analytics/tests/test_processing.py::test_processes_valid_synthetic_labs_and_appointments PASSED [ 66%]
+services/analytics/tests/test_processing.py::test_quarantines_invalid_units_unknown_tests_and_malformed_rows_safely PASSED [ 83%]
+services/analytics/tests/test_processing.py::test_sample_dataset_pipeline_and_benchmark PASSED [100%]
+
+============================== 6 passed in 0.30s ===============================
