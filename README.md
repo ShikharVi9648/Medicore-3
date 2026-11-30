@@ -30,7 +30,18 @@ MediCore is structured as a modular monorepo covering all 15 hands-on assessment
 | 12 | Privacy and workflow testing | Completed | [Assessment 12](./assessments/12-privacy-workflow-testing/README.md) |
 | 13 | Healthcare API documentation | Completed | [Assessment 13](./assessments/13-healthcare-api-documentation/README.md) |
 | 14 | Secure hospital deployment | Completed | [Assessment 14](./assessments/14-secure-hospital-deployment/README.md) |
-| 15 | Healthcare incident simulation | Planned | — |
+| 15 | Healthcare incident simulation | Completed | [Assessment 15](./assessments/15-healthcare-incident-simulation/README.md) |
+
+## Submission Artifacts & Diagrams
+
+- **Architecture & Data-Flow Diagrams**: [docs/architecture.md](./docs/architecture.md)
+- **Database ER Diagram**: [assessments/03-clinical-database/er-diagram.md](./assessments/03-clinical-database/er-diagram.md)
+- **OpenAPI 3.1 Specification**: [docs/openapi.json](./docs/openapi.json) (`GET /api/v1/openapi.json` & `/api/v1/docs`)
+- **Postman Collection**: [docs/medicore.postman_collection.json](./docs/medicore.postman_collection.json)
+- **Deployment & Operations Runbook**: [docs/deployment-and-operations.md](./docs/deployment-and-operations.md)
+- **CI/CD Workflow**: [.github/workflows/ci-cd.yml](./.github/workflows/ci-cd.yml)
+- **Backup & Restore Drill Evidence**: [assessments/14-secure-hospital-deployment/backup-restore-evidence.txt](./assessments/14-secure-hospital-deployment/backup-restore-evidence.txt)
+- **Incident Report**: [assessments/15-healthcare-incident-simulation/INCIDENT-REPORT.md](./assessments/15-healthcare-incident-simulation/INCIDENT-REPORT.md)
 
 ## Quickstart
 
