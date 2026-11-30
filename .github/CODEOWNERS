@@ -1,0 +1,9 @@
+# MediCore Clinical & Security Change Ownership
+# Any PR touching access control, clinical schemas, or migrations requires explicit review.
+
+*                                               @ShikharVi9648
+/apps/api/src/middleware/                       @ShikharVi9648
+/apps/api/src/services/authorizationService.ts  @ShikharVi9648
+/apps/api/db/migrations/                        @ShikharVi9648
+/packages/shared/src/                           @ShikharVi9648
+/.github/workflows/                             @ShikharVi9648

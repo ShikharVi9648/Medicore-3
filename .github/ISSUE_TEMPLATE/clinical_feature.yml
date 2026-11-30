@@ -1,0 +1,20 @@
+name: Clinical Feature or Assessment Task
+description: Track a clinical module, API, or frontend requirement with role and consent impact.
+title: "[Clinical] "
+labels: ["enhancement", "clinical-review"]
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective & Acceptance Criteria
+      description: Describe the module, user roles affected, and verifiable acceptance criteria.
+    validations:
+      required: true
+  - type: checkboxes
+    id: governance
+    attributes:
+      label: Governance Impact
+      options:
+        - label: Modifies RBAC, consent, or record-level authorization
+        - label: Modifies PostgreSQL schema or clinical data contracts
+        - label: Uses synthetic data only

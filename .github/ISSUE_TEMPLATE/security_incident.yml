@@ -1,0 +1,17 @@
+name: Clinical Security or Operational Incident
+description: Report and investigate unauthorized access, booking conflict, or data integrity issue.
+title: "[Incident] "
+labels: ["incident", "security"]
+body:
+  - type: textarea
+    id: symptoms
+    attributes:
+      label: Incident Symptoms & Request IDs
+    validations:
+      required: true
+  - type: textarea
+    id: root_cause
+    attributes:
+      label: Root Cause & Preventive Regression Test Plan
+    validations:
+      required: true
