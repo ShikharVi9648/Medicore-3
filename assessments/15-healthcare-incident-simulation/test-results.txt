@@ -1,0 +1,131 @@
+
+> medicore@0.1.0 typecheck
+> npm run typecheck --workspace=@medicore/shared && npm run typecheck --workspace=@medicore/api && npm run typecheck --workspace=@medicore/web
+
+
+> @medicore/shared@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @medicore/api@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @medicore/web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> medicore@0.1.0 test
+> npm run test --workspace=@medicore/api && npm run test --workspace=@medicore/web
+
+
+> @medicore/api@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/shikharvish/Documents/Tanaya/Medicore 3/apps/api
+
+ ✓ tests/interoperability.test.ts (5 tests) 116ms
+ ✓ tests/incidentSimulation.test.ts (5 tests) 217ms
+ ✓ tests/database.test.ts (4 tests) 413ms
+ ✓ tests/security.test.ts (4 tests) 250ms
+ ✓ tests/hospitalApis.test.ts (6 tests) 304ms
+ ✓ tests/privacyAndWorkflow.test.ts (4 tests) 364ms
+ ✓ tests/rbac.test.ts (7 tests) 446ms
+ ✓ tests/containerConfig.test.ts (3 tests) 4ms
+ ✓ tests/deploymentConfig.test.ts (2 tests) 2ms
+ ✓ tests/governance.test.ts (3 tests) 2ms
+ ✓ tests/cicdConfig.test.ts (1 test) 2ms
+ ✓ tests/apiDocs.test.ts (2 tests) 18ms
+ ✓ tests/workflowEngine.test.ts (3 tests) 172ms
+
+ Test Files  13 passed (13)
+      Tests  49 passed (49)
+   Start at  13:02:03
+   Duration  1.25s (transform 381ms, setup 0ms, collect 2.84s, tests 2.31s, environment 1ms, prepare 691ms)
+
+
+> @medicore/web@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/shikharvish/Documents/Tanaya/Medicore 3/apps/web
+
+ ✓ tests/privacyWorkflow.test.tsx (1 test) 77ms
+ ✓ tests/portals.test.tsx (4 tests) 262ms
+
+ Test Files  2 passed (2)
+      Tests  5 passed (5)
+   Start at  13:02:04
+   Duration  1.12s (transform 86ms, setup 119ms, collect 392ms, tests 339ms, environment 531ms, prepare 73ms)
+
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Users/shikharvish/Documents/Tanaya/Medicore 3/services/analytics/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/shikharvish/Documents/Tanaya/Medicore 3
+plugins: anyio-4.12.1
+collecting ... collected 6 items
+
+services/analytics/tests/test_fastapi_analytics.py::test_health_and_internal_token_authorization PASSED [ 16%]
+services/analytics/tests/test_fastapi_analytics.py::test_utilization_wait_time_lab_turnaround_and_population_endpoints PASSED [ 33%]
+services/analytics/tests/test_fastapi_analytics.py::test_validation_error_and_api_latency_benchmark PASSED [ 50%]
+services/analytics/tests/test_processing.py::test_processes_valid_synthetic_labs_and_appointments PASSED [ 66%]
+services/analytics/tests/test_processing.py::test_quarantines_invalid_units_unknown_tests_and_malformed_rows_safely PASSED [ 83%]
+services/analytics/tests/test_processing.py::test_sample_dataset_pipeline_and_benchmark PASSED [100%]
+
+============================== 6 passed in 0.35s ===============================
+
+> medicore@0.1.0 build
+> npm run build --workspace=@medicore/shared && npm run build --workspace=@medicore/api && npm run build --workspace=@medicore/web
+
+
+> @medicore/shared@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @medicore/api@0.1.0 build
+> tsc -p tsconfig.json
+
+
+> @medicore/web@0.1.0 build
+> next build
+
+ ⚠ Warning: Next.js inferred your workspace root, but it may not be correct.
+ We detected multiple lockfiles and selected the directory of /Users/shikharvish/package-lock.json as the root directory.
+ To silence this warning, set `outputFileTracingRoot` in your Next.js config, or consider removing one of the lockfiles if it's not needed.
+   See https://nextjs.org/docs/app/api-reference/config/next-config-js/output#caveats for more information.
+ Detected additional lockfiles: 
+   * /Users/shikharvish/Documents/Tanaya/Medicore 3/package-lock.json
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 1268ms
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/11) ...
+   Generating static pages (2/11) 
+   Generating static pages (5/11) 
+   Generating static pages (8/11) 
+ ✓ Generating static pages (11/11)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                     2.8 kB         114 kB
+├ ○ /_not-found                            988 B         104 kB
+├ ○ /login                               4.44 kB         134 kB
+├ ○ /portal/admin                        1.49 kB         123 kB
+├ ○ /portal/billing                      2.24 kB         124 kB
+├ ○ /portal/clinician                    3.27 kB         125 kB
+├ ○ /portal/lab                          4.04 kB         141 kB
+├ ○ /portal/patient                      3.12 kB         125 kB
+└ ○ /portal/receptionist                 4.27 kB         141 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/18-68d7739dcfa59da4.js        46.6 kB
+  ├ chunks/87c73c54-24122e7b92478d00.js  54.2 kB
+  └ other shared chunks (total)          1.93 kB
+
+
+○  (Static)  prerendered as static content
+

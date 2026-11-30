@@ -56,6 +56,8 @@ export const updateLabResultSchema = z.object({
   referenceRange: z.string().trim().min(1, 'Reference range is required').max(60),
   abnormalFlag: z.enum(['NORMAL', 'HIGH', 'LOW', 'CRITICAL']),
   technicianNotes: z.string().trim().max(300).optional(),
+  expectedPatientId: z.string().trim().min(1).optional(),
+  expectedTestCode: z.string().trim().min(1).optional(),
 });
 
 export type UpdateLabResultInput = z.infer<typeof updateLabResultSchema>;

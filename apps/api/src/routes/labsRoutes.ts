@@ -189,6 +189,37 @@ labsRouter.patch(
       }
 
       const input = updateLabResultSchema.parse(req.body);
+      if (labOrder.status === 'COMPLETED') {
+        recordAuditEvent({
+          actor: user,
+          action: 'SUBMIT_LAB_RESULT',
+          resourceType: 'LabOrder',
+          resourceId: labOrder.id,
+          outcome: 'DENIED',
+          reason: 'Prevented overwriting already-verified lab result',
+          requestId: res.locals.requestId,
+        });
+        throw new ConflictError('Lab order already has a verified result');
+      }
+
+      if (
+        (input.expectedPatientId && input.expectedPatientId !== labOrder.patientId) ||
+        (input.expectedTestCode && input.expectedTestCode !== labOrder.testCode)
+      ) {
+        recordAuditEvent({
+          actor: user,
+          action: 'SUBMIT_LAB_RESULT',
+          resourceType: 'LabOrder',
+          resourceId: labOrder.id,
+          outcome: 'DENIED',
+          reason: 'Rejected mismatched patient or test code on lab result association',
+          requestId: res.locals.requestId,
+        });
+        throw new ConflictError(
+          'Lab result patientId or testCode does not match target lab order',
+        );
+      }
+
       labOrder.status = 'COMPLETED';
       labOrder.result = {
         value: input.resultValue,

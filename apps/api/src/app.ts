@@ -2,8 +2,9 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env';
+import { createDbPool, isPostgresReady } from './db/pool';
 import { getApiMetricsSnapshot } from './lib/metrics';
-import { sendSuccess } from './lib/response';
+import { sendError, sendSuccess } from './lib/response';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { requestContext } from './middleware/requestContext';
 import { authRouter } from './routes/authRoutes';
@@ -33,11 +34,35 @@ export function createApp() {
     });
   });
 
-  app.get('/api/v1/ready', (_req, res) => {
+  app.get('/api/v1/ready', async (req, res) => {
+    const checkDb = req.query.checkDb === 'true' || Boolean(process.env.DATABASE_URL);
+    if (checkDb) {
+      const overrideUrl =
+        env.nodeEnv !== 'production' &&
+        typeof req.query.dbProbeMode === 'string' &&
+        req.query.dbProbeMode === 'simulate-outage'
+          ? 'postgresql://invalid:invalid@127.0.0.1:59999/unavailable'
+          : undefined;
+      const pool = overrideUrl ? createDbPool(overrideUrl) : undefined;
+      const ok = await isPostgresReady(pool);
+      if (pool) {
+        await pool.end().catch(() => undefined);
+      }
+      if (!ok) {
+        sendError(
+          res,
+          503,
+          'DEPENDENCY_UNAVAILABLE',
+          'Database dependency is currently unreachable',
+        );
+        return;
+      }
+    }
+
     sendSuccess(res, {
       service: 'medicore-api',
       ready: true,
-      storeMode: 'synthetic-in-memory',
+      storeMode: checkDb ? 'postgresql' : 'synthetic-in-memory',
       timestamp: new Date().toISOString(),
     });
   });
