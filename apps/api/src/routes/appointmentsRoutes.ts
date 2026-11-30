@@ -19,6 +19,40 @@ const updateAppointmentStatusSchema = z.object({
 });
 
 appointmentsRouter.get(
+  '/appointments/:id',
+  requireRoles('PATIENT', 'DOCTOR', 'NURSE', 'RECEPTIONIST', 'ADMIN'),
+  (req, res, next) => {
+    try {
+      const user = res.locals.user as AuthenticatedUser;
+      const appointment = db.appointments.find((a) => a.id === req.params.id);
+      if (!appointment) {
+        throw new NotFoundError('Appointment not found');
+      }
+
+      const permitted = filterAppointmentsForUser(user).some(
+        (a) => a.id === appointment.id,
+      );
+      if (!permitted) {
+        recordAuditEvent({
+          actor: user,
+          action: 'READ_APPOINTMENT',
+          resourceType: 'Appointment',
+          resourceId: appointment.id,
+          outcome: 'DENIED',
+          reason: 'IDOR blocked: caller lacks appointment relationship',
+          requestId: res.locals.requestId,
+        });
+        throw new ForbiddenError('You do not have access to this appointment');
+      }
+
+      sendSuccess(res, { appointment });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+appointmentsRouter.get(
   '/appointments',
   requireRoles('PATIENT', 'DOCTOR', 'NURSE', 'RECEPTIONIST', 'ADMIN'),
   (req, res, next) => {

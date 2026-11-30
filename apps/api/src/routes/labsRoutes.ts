@@ -20,6 +20,38 @@ import {
 export const labsRouter = Router();
 
 labsRouter.get(
+  '/lab-orders/:id',
+  requireRoles('PATIENT', 'DOCTOR', 'NURSE', 'LAB_TECHNICIAN'),
+  (req, res, next) => {
+    try {
+      const user = res.locals.user as AuthenticatedUser;
+      const labOrder = db.labOrders.find((l) => l.id === req.params.id);
+      if (!labOrder) {
+        throw new NotFoundError('Lab order not found');
+      }
+
+      const permitted = filterLabOrdersForUser(user).some((l) => l.id === labOrder.id);
+      if (!permitted) {
+        recordAuditEvent({
+          actor: user,
+          action: 'READ_LAB_ORDER',
+          resourceType: 'LabOrder',
+          resourceId: labOrder.id,
+          outcome: 'DENIED',
+          reason: 'IDOR or consent denial on lab order read',
+          requestId: res.locals.requestId,
+        });
+        throw new ForbiddenError('You do not have permission to view this lab order');
+      }
+
+      sendSuccess(res, { labOrder });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+labsRouter.get(
   '/lab-orders',
   requireRoles('PATIENT', 'DOCTOR', 'NURSE', 'LAB_TECHNICIAN'),
   (req, res, next) => {

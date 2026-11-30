@@ -19,7 +19,7 @@ MediCore is structured as a modular monorepo covering all 15 hands-on assessment
 | 01 | Healthcare role-based frontend | Completed | [Assessment 01](./assessments/01-role-based-frontend/README.md) |
 | 02 | Hospital backend APIs | Completed | [Assessment 02](./assessments/02-hospital-backend-apis/README.md) |
 | 03 | Clinical relational database | Completed | [Assessment 03](./assessments/03-clinical-database/README.md) |
-| 04 | Clinical data security | Planned | — |
+| 04 | Clinical data security | Completed | [Assessment 04](./assessments/04-clinical-data-security/README.md) |
 | 05 | Python clinical data processing | Planned | — |
 | 06 | FastAPI clinical analytics | Planned | — |
 | 07 | Appointment and care workflow engine | Planned | — |
