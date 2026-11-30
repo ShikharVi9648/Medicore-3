@@ -6,7 +6,7 @@ import {
   updateInvoiceStatusSchema,
 } from '@medicore/shared';
 import { db } from '../data/syntheticStore';
-import { ConflictError, NotFoundError } from '../lib/errors';
+import { ConflictError, ForbiddenError, NotFoundError } from '../lib/errors';
 import { paginateItems } from '../lib/pagination';
 import { sendSuccess } from '../lib/response';
 import { requireRoles } from '../middleware/auth';
@@ -16,6 +16,38 @@ import {
 } from '../services/authorizationService';
 
 export const billingRouter = Router();
+
+billingRouter.get(
+  '/invoices/:id',
+  requireRoles('PATIENT', 'BILLING_OFFICER'),
+  (req, res, next) => {
+    try {
+      const user = res.locals.user as AuthenticatedUser;
+      const invoice = db.invoices.find((i) => i.id === req.params.id);
+      if (!invoice) {
+        throw new NotFoundError('Invoice not found');
+      }
+
+      const permitted = filterInvoicesForUser(user).some((i) => i.id === invoice.id);
+      if (!permitted) {
+        recordAuditEvent({
+          actor: user,
+          action: 'READ_INVOICE',
+          resourceType: 'Invoice',
+          resourceId: invoice.id,
+          outcome: 'DENIED',
+          reason: 'IDOR blocked: patient cannot view another patient invoice',
+          requestId: res.locals.requestId,
+        });
+        throw new ForbiddenError('You do not have permission to view this invoice');
+      }
+
+      sendSuccess(res, { invoice });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 billingRouter.get(
   '/invoices',

@@ -1,0 +1,51 @@
+
+> medicore@0.1.0 typecheck
+> npm run typecheck --workspace=@medicore/shared && npm run typecheck --workspace=@medicore/api && npm run typecheck --workspace=@medicore/web
+
+
+> @medicore/shared@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @medicore/api@0.1.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @medicore/web@0.1.0 typecheck
+> tsc --noEmit
+
+
+> medicore@0.1.0 test
+> npm run test --workspace=@medicore/api && npm run test --workspace=@medicore/web
+
+
+> @medicore/api@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/shikharvish/Documents/Tanaya/Medicore 3/apps/api
+
+ ✓ tests/database.test.ts (4 tests) 223ms
+ ✓ tests/security.test.ts (4 tests) 195ms
+ ✓ tests/hospitalApis.test.ts (6 tests) 239ms
+ ✓ tests/rbac.test.ts (7 tests) 294ms
+
+ Test Files  4 passed (4)
+      Tests  21 passed (21)
+   Start at  12:26:35
+   Duration  769ms (transform 180ms, setup 0ms, collect 962ms, tests 952ms, environment 0ms, prepare 223ms)
+
+
+> @medicore/web@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 /Users/shikharvish/Documents/Tanaya/Medicore 3/apps/web
+
+ ✓ tests/portals.test.tsx (4 tests) 247ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  12:26:36
+   Duration  1.07s (transform 51ms, setup 56ms, collect 189ms, tests 247ms, environment 244ms, prepare 36ms)
+
