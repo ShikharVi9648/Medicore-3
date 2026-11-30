@@ -1,0 +1,25 @@
+[backup] Dumping PostgreSQL database to ./backups/medicore_20261130T072840Z.sql.gz ...
+[backup] Pruning backups older than 30 days...
+[backup] Completed: ./backups/medicore_20261130T072840Z.sql.gz
+2fc5c2e2b387cdf83eb9fdb1f42943167978edc020080d011520cc28b02c7361  ./backups/medicore_20261130T072840Z.sql.gz
+[restore-validate] Verifying SHA-256 checksum...
+./backups/medicore_20261130T072840Z.sql.gz: OK
+[restore-validate] Recreating isolated verification DB: medicore_restore_verify
+NOTICE:  database "medicore_restore_verify" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE
+CREATE EXTENSION
+[restore-validate] Restoring backup...
+[restore-validate] Validating restored table counts:
+  table_name  | count 
+--------------+-------
+ departments  |     2
+ patients     |     3
+ appointments |     3
+ encounters   |     3
+ audit_logs   |     1
+(5 rows)
+
+[restore-validate] Cleaning up verification database...
+DROP DATABASE
+[restore-validate] Restore validation PASSED.
