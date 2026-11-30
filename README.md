@@ -28,7 +28,7 @@ MediCore is structured as a modular monorepo covering all 15 hands-on assessment
 | 10 | Git and clinical change review | Completed | [Assessment 10](./assessments/10-git-clinical-change-review/README.md) |
 | 11 | Healthcare CI/CD | Completed | [Assessment 11](./assessments/11-healthcare-cicd/README.md) |
 | 12 | Privacy and workflow testing | Completed | [Assessment 12](./assessments/12-privacy-workflow-testing/README.md) |
-| 13 | Healthcare API documentation | Planned | — |
+| 13 | Healthcare API documentation | Completed | [Assessment 13](./assessments/13-healthcare-api-documentation/README.md) |
 | 14 | Secure hospital deployment | Planned | — |
 | 15 | Healthcare incident simulation | Planned | — |
 

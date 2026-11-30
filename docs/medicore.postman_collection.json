@@ -1,0 +1,225 @@
+{
+  "info": {
+    "name": "MediCore Complete Healthcare Platform API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end synthetic-data Postman collection covering Auth, Patients, Providers, Appointments/Waitlist, Encounters/Prescriptions, Labs, Billing, Consent, FHIR Exchange, Notifications, and Audit Logs."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "analyticsUrl", "value": "http://localhost:8000/api/v1/analytics" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 - Auth & Security",
+      "item": [
+        {
+          "name": "Login (Synthetic User)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"elena.vance@synthetic.medicore.local\",\n  \"password\": \"MediCore!Demo2026\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Session Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/refresh",
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Patients & Consent",
+      "item": [
+        {
+          "name": "Register Synthetic Patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/patients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Noah Kim\",\n  \"dateOfBirth\": \"1990-06-15\",\n  \"phone\": \"+1-555-0199\",\n  \"email\": \"noah.kim@synthetic.medicore.local\",\n  \"insurancePlan\": \"Sandbox Health Gold\",\n  \"primaryProviderId\": \"prov-001\",\n  \"consentGrantedToCareTeam\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Toggle Patient Consent",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/patients/pat-001/consent",
+            "body": { "mode": "raw", "raw": "{\n  \"consentGrantedToCareTeam\": true\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Providers, Appointments & Waitlist",
+      "item": [
+        {
+          "name": "Provider Availability (Timezone-Aware)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/providers/prov-001/availability?date=2026-12-01&timezone=America/New_York"
+          }
+        },
+        {
+          "name": "Schedule Appointment (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "demo-apt-001" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/appointments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"pat-001\",\n  \"providerId\": \"prov-001\",\n  \"departmentId\": \"dept-cardio\",\n  \"scheduledStart\": \"2026-12-02T10:00:00.000Z\",\n  \"scheduledEnd\": \"2026-12-02T10:30:00.000Z\",\n  \"timezone\": \"UTC\",\n  \"reason\": \"Cardiology follow-up\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Join Waitlist",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/waitlist",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"pat-002\",\n  \"providerId\": \"prov-001\",\n  \"departmentId\": \"dept-cardio\",\n  \"preferredDate\": \"2026-12-01\",\n  \"priority\": \"URGENT\",\n  \"reason\": \"Urgent cardiology review\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Encounters, Prescriptions, Labs & Billing",
+      "item": [
+        {
+          "name": "Create Encounter",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/encounters",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"pat-001\",\n  \"chiefComplaint\": \"Synthetic chest check\",\n  \"diagnosisCode\": \"SYN-Z09\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Prescription",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/prescriptions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"pat-001\",\n  \"encounterId\": \"enc-001\",\n  \"medication\": \"Synthetic-Beta 25mg\",\n  \"dosage\": \"25 mg\",\n  \"frequency\": \"Once daily\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Record Lab Result",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/lab-orders/lab-002/result",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultValue\": \"185\",\n  \"unit\": \"mg/dL\",\n  \"referenceRange\": \"< 200 mg/dL\",\n  \"abnormalFlag\": \"NORMAL\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Pay Invoice",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/invoices/inv-001/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PAID\",\n  \"paymentMethod\": \"INSURANCE_SANDBOX\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - FHIR Exchange & Sandbox Notifications",
+      "item": [
+        {
+          "name": "Export Patient FHIR R4 Bundle",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/fhir/export/patient/pat-001"
+          }
+        },
+        {
+          "name": "FHIR Sync (Retry-Safe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/fhir/sync",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceType\": \"Patient\",\n  \"resourceId\": \"pat-001\",\n  \"idempotencyKey\": \"sync-pat-001\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Send Sandbox Notification",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/notifications/send",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel\": \"EMAIL\",\n  \"recipient\": \"maya.lin@synthetic.medicore.local\",\n  \"subject\": \"Appointment Confirmed\",\n  \"body\": \"Your synthetic clinic appointment is confirmed.\",\n  \"idempotencyKey\": \"email-apt-001\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
