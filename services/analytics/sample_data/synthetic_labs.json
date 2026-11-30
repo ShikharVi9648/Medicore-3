@@ -1,0 +1,39 @@
+[
+  {
+    "order_id": "lab-001",
+    "patient_id": "pat-001",
+    "test_code": "CBC-SYN",
+    "value": 13.8,
+    "unit": "g/dL",
+    "ordered_at": "2026-11-20T14:20:00Z",
+    "verified_at": "2026-11-20T16:10:00Z",
+    "status": "COMPLETED"
+  },
+  {
+    "order_id": "lab-002",
+    "patient_id": "pat-002",
+    "test_code": "LIPID-SYN",
+    "value": 215.0,
+    "unit": "mg/dL",
+    "ordered_at": "2026-11-29T09:00:00Z",
+    "verified_at": "2026-11-29T10:30:00Z",
+    "status": "COMPLETED"
+  },
+  {
+    "order_id": "lab-bad-unit",
+    "patient_id": "pat-003",
+    "test_code": "CBC-SYN",
+    "value": 14.0,
+    "unit": "kg",
+    "ordered_at": "2026-11-29T09:00:00Z",
+    "status": "COMPLETED"
+  },
+  {
+    "order_id": "lab-missing-value",
+    "patient_id": "pat-003",
+    "test_code": "TSH-SYN",
+    "unit": "mIU/L",
+    "ordered_at": "2026-11-29T09:00:00Z",
+    "status": "ORDERED"
+  }
+]

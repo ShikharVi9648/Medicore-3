@@ -1,0 +1,28 @@
+[
+  {
+    "appointment_id": "apt-001",
+    "provider_id": "prov-001",
+    "department_id": "dept-cardio",
+    "scheduled_start": "2026-12-01T09:00:00Z",
+    "scheduled_end": "2026-12-01T09:30:00Z",
+    "checked_in_at": "2026-12-01T09:06:00Z",
+    "status": "COMPLETED"
+  },
+  {
+    "appointment_id": "apt-002",
+    "provider_id": "prov-002",
+    "department_id": "dept-genmed",
+    "scheduled_start": "2026-12-01T10:00:00Z",
+    "scheduled_end": "2026-12-01T10:30:00Z",
+    "checked_in_at": "2026-12-01T10:12:00Z",
+    "status": "CHECKED_IN"
+  },
+  {
+    "appointment_id": "apt-invalid-window",
+    "provider_id": "prov-001",
+    "department_id": "dept-cardio",
+    "scheduled_start": "2026-12-01T11:30:00Z",
+    "scheduled_end": "2026-12-01T11:00:00Z",
+    "status": "SCHEDULED"
+  }
+]

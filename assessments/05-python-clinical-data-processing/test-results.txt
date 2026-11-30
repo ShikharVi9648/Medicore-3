@@ -1,0 +1,57 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.9.6, pytest-8.4.2, pluggy-1.6.0 -- /Users/shikharvish/Documents/Tanaya/Medicore 3/services/analytics/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /Users/shikharvish/Documents/Tanaya/Medicore 3
+plugins: anyio-4.12.1
+collecting ... collected 3 items
+
+services/analytics/tests/test_processing.py::test_processes_valid_synthetic_labs_and_appointments PASSED [ 33%]
+services/analytics/tests/test_processing.py::test_quarantines_invalid_units_unknown_tests_and_malformed_rows_safely PASSED [ 66%]
+services/analytics/tests/test_processing.py::test_sample_dataset_pipeline_and_benchmark PASSED [100%]
+
+============================== 3 passed in 0.36s ===============================
+--- SAMPLE CLI REPORT ---
+{
+  "total_lab_records": 4,
+  "valid_lab_records": 2,
+  "rejected_lab_records": 2,
+  "abnormal_lab_count": 1,
+  "average_lab_turnaround_minutes": 100.0,
+  "total_appointments": 3,
+  "valid_appointments": 2,
+  "rejected_appointments": 1,
+  "appointment_status_breakdown": {
+    "COMPLETED": 1,
+    "CHECKED_IN": 1
+  },
+  "department_appointment_counts": {
+    "dept-cardio": 1,
+    "dept-genmed": 1
+  },
+  "average_wait_time_minutes": 9.0,
+  "rejected_records": [
+    {
+      "index": 2,
+      "record_id": "lab-bad-unit",
+      "dataset": "labs",
+      "error_code": "INVALID_UNIT",
+      "message": "Unit 'kg' incompatible with test 'CBC-SYN'"
+    },
+    {
+      "index": 3,
+      "record_id": "lab-missing-value",
+      "dataset": "labs",
+      "error_code": "VALIDATION_ERROR",
+      "message": "Invalid field 'value': Field required"
+    },
+    {
+      "index": 2,
+      "record_id": "apt-invalid-window",
+      "dataset": "appointments",
+      "error_code": "VALIDATION_ERROR",
+      "message": "Invalid field 'scheduled_end': Value error, scheduled_end must be after scheduled_start"
+    }
+  ]
+}
+--- BENCHMARK (10,000 RECORDS) ---
+{'total_records': 10000, 'elapsed_ms': 30.77, 'records_per_sec': 324991.9}
