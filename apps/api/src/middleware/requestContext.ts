@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { NextFunction, Request, Response } from 'express';
+import { recordHttpMetric } from '../lib/metrics';
 
 export function requestContext(req: Request, res: Response, next: NextFunction): void {
   const incomingId = req.header('x-request-id');
@@ -13,6 +14,7 @@ export function requestContext(req: Request, res: Response, next: NextFunction):
 
   const startedAt = Date.now();
   res.on('finish', () => {
+    recordHttpMetric(res.statusCode);
     if (process.env.NODE_ENV !== 'test') {
       const durationMs = Date.now() - startedAt;
       // Structured request log without query tokens, headers, or sensitive payloads

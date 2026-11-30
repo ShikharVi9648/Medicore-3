@@ -6,6 +6,8 @@ import {
   InvoiceView,
   LabOrderView,
   PatientSummary,
+  PrescriptionView,
+  ProviderScheduleView,
   UserRole,
 } from '@medicore/shared';
 
@@ -45,9 +47,11 @@ export interface SyntheticDatabase {
   users: StoredUser[];
   departments: DepartmentRecord[];
   providers: ProviderRecord[];
+  providerSchedules: ProviderScheduleView[];
   patients: PatientSummary[];
   appointments: AppointmentView[];
   encounters: ClinicalEncounterView[];
+  prescriptions: PrescriptionView[];
   labOrders: LabOrderView[];
   invoices: InvoiceView[];
   auditLogs: AuditLogView[];
@@ -86,6 +90,32 @@ function createInitialData(): SyntheticDatabase {
         specialty: 'Cardiology Care',
         departmentId: 'dept-cardio',
         departmentName: 'Cardiology',
+      },
+    ],
+    providerSchedules: [
+      {
+        id: 'sch-001',
+        providerId: 'prov-001',
+        providerName: 'Dr. Elena Vance',
+        departmentId: 'dept-cardio',
+        dayOfWeek: 'TUESDAY',
+        startTime: '09:00',
+        endTime: '13:00',
+        slotDurationMinutes: 30,
+        location: 'Cardiology Wing - Room 204',
+        isActive: true,
+      },
+      {
+        id: 'sch-002',
+        providerId: 'prov-002',
+        providerName: 'Dr. Marcus Reed',
+        departmentId: 'dept-genmed',
+        dayOfWeek: 'TUESDAY',
+        startTime: '10:00',
+        endTime: '16:00',
+        slotDurationMinutes: 30,
+        location: 'General Medicine - Suite 102',
+        isActive: true,
       },
     ],
     users: [
@@ -311,6 +341,34 @@ function createInitialData(): SyntheticDatabase {
         prescriptions: [],
       },
     ],
+    prescriptions: [
+      {
+        id: 'rx-001',
+        patientId: 'pat-001',
+        patientName: 'Maya Lin',
+        encounterId: 'enc-001',
+        prescribedByProviderId: 'prov-001',
+        prescribedByProviderName: 'Dr. Elena Vance',
+        medication: 'Synthetic-Mag 200mg',
+        dosage: '200 mg',
+        frequency: 'Once daily with meal',
+        status: 'ACTIVE',
+        prescribedAt: '2026-11-20T14:15:00.000Z',
+      },
+      {
+        id: 'rx-002',
+        patientId: 'pat-002',
+        patientName: 'Carlos Vega',
+        encounterId: 'enc-002',
+        prescribedByProviderId: 'prov-002',
+        prescribedByProviderName: 'Dr. Marcus Reed',
+        medication: 'Synthetic-Stat 10mg',
+        dosage: '10 mg',
+        frequency: 'Every evening',
+        status: 'ACTIVE',
+        prescribedAt: '2026-11-22T15:45:00.000Z',
+      },
+    ],
     labOrders: [
       {
         id: 'lab-001',
@@ -407,10 +465,12 @@ export function resetSyntheticStore(): void {
   const fresh = createInitialData();
   db.departments = fresh.departments;
   db.providers = fresh.providers;
+  db.providerSchedules = fresh.providerSchedules;
   db.users = fresh.users;
   db.patients = fresh.patients;
   db.appointments = fresh.appointments;
   db.encounters = fresh.encounters;
+  db.prescriptions = fresh.prescriptions;
   db.labOrders = fresh.labOrders;
   db.invoices = fresh.invoices;
   db.auditLogs = fresh.auditLogs;

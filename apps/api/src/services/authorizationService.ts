@@ -7,6 +7,7 @@ import {
   InvoiceView,
   LabOrderView,
   PatientSummary,
+  PrescriptionView,
 } from '@medicore/shared';
 import { db } from '../data/syntheticStore';
 
@@ -180,4 +181,19 @@ export function filterInvoicesForUser(user: AuthenticatedUser): InvoiceView[] {
     default:
       return [];
   }
+}
+
+export function filterPrescriptionsForUser(user: AuthenticatedUser): PrescriptionView[] {
+  if (user.role === 'PATIENT') {
+    return db.prescriptions.filter((rx) => rx.patientId === user.patientProfileId);
+  }
+
+  if (user.role === 'DOCTOR') {
+    return db.prescriptions.filter((rx) => {
+      const patient = db.patients.find((p) => p.id === rx.patientId);
+      return patient ? hasClinicalRelationshipAndConsent(user, patient).allowed : false;
+    });
+  }
+
+  return [];
 }

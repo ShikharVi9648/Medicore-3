@@ -1,0 +1,211 @@
+{
+  "info": {
+    "name": "MediCore Hospital Backend APIs (Assessment 02)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Synthetic-data Postman collection for MediCore Assessment 02 REST APIs."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health & Observability",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        },
+        {
+          "name": "Readiness Check",
+          "request": { "method": "GET", "url": "{{baseUrl}}/ready" }
+        },
+        {
+          "name": "API Metrics",
+          "request": { "method": "GET", "url": "{{baseUrl}}/metrics" }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Synthetic Receptionist)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"samira.patel@synthetic.medicore.local\",\n  \"password\": \"MediCore!Demo2026\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patients & Consent",
+      "item": [
+        {
+          "name": "Register Synthetic Patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/patients",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Noah Kim\",\n  \"dateOfBirth\": \"1990-06-15\",\n  \"phone\": \"+1-555-0199\",\n  \"email\": \"noah.kim@synthetic.medicore.local\",\n  \"insurancePlan\": \"Sandbox Health Gold\",\n  \"primaryProviderId\": \"prov-001\",\n  \"consentGrantedToCareTeam\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "List Patients (Paginated)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/patients?page=1&pageSize=10"
+          }
+        },
+        {
+          "name": "Update Patient Consent (Patient Self)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/patients/pat-003/consent",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consentGrantedToCareTeam\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Providers & Schedules",
+      "item": [
+        {
+          "name": "List Provider Schedules",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/providers/prov-001/schedules"
+          }
+        },
+        {
+          "name": "Create Provider Schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/providers/prov-001/schedules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dayOfWeek\": \"WEDNESDAY\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"14:00\",\n  \"slotDurationMinutes\": 30,\n  \"location\": \"Cardiology Wing - Room 205\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointments, Encounters & Prescriptions",
+      "item": [
+        {
+          "name": "Schedule Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/appointments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"pat-001\",\n  \"providerId\": \"prov-001\",\n  \"departmentId\": \"dept-cardio\",\n  \"scheduledStart\": \"2026-12-02T10:00:00.000Z\",\n  \"scheduledEnd\": \"2026-12-02T10:30:00.000Z\",\n  \"reason\": \"Follow-up cardiology consultation\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Encounter (Doctor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/encounters",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"pat-001\",\n  \"chiefComplaint\": \"Routine blood pressure review\",\n  \"diagnosisCode\": \"SYN-Z09\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Prescription (Doctor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/prescriptions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"pat-001\",\n  \"encounterId\": \"enc-001\",\n  \"medication\": \"Synthetic-Beta 25mg\",\n  \"dosage\": \"25 mg\",\n  \"frequency\": \"Once daily\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Labs, Billing & Audit",
+      "item": [
+        {
+          "name": "Create Lab Order (Doctor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/lab-orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"pat-001\",\n  \"testCode\": \"BMP-SYN\",\n  \"testName\": \"Basic Metabolic Panel (Synthetic)\",\n  \"priority\": \"URGENT\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Invoice (Billing Officer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/invoices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"pat-001\",\n  \"encounterId\": \"enc-001\",\n  \"serviceCategory\": \"Outpatient Lab Panel\",\n  \"amountCents\": 9500,\n  \"status\": \"ISSUED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Query Audit Logs (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/audit-logs?page=1&pageSize=20"
+          }
+        }
+      ]
+    }
+  ]
+}
