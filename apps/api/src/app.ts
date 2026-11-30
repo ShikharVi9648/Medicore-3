@@ -7,6 +7,8 @@ import { sendSuccess } from './lib/response';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { requestContext } from './middleware/requestContext';
 import { authRouter } from './routes/authRoutes';
+import { fhirRouter } from './routes/fhirRoutes';
+import { notificationsRouter } from './routes/notificationsRoutes';
 import { portalRouter } from './routes/portalRoutes';
 
 export function createApp() {
@@ -44,6 +46,8 @@ export function createApp() {
   });
 
   app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1', fhirRouter);
+  app.use('/api/v1', notificationsRouter);
   app.use('/api/v1', portalRouter);
 
   app.use(notFoundHandler);
