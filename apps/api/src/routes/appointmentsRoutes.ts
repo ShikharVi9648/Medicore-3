@@ -11,6 +11,13 @@ import {
   filterAppointmentsForUser,
   recordAuditEvent,
 } from '../services/authorizationService';
+import {
+  assertAppointmentTransition,
+  assertValidTimezone,
+  checkOrStoreAppointmentIdempotency,
+  isWithinProviderSchedule,
+  promoteWaitlistOnCancellation,
+} from '../services/workflowEngine';
 
 export const appointmentsRouter = Router();
 
@@ -85,6 +92,14 @@ appointmentsRouter.post(
     try {
       const user = res.locals.user as AuthenticatedUser;
       const input = createAppointmentSchema.parse(req.body);
+      assertValidTimezone(input.timezone);
+
+      const idempotencyKey = req.header('idempotency-key') ?? undefined;
+      const idem = checkOrStoreAppointmentIdempotency(idempotencyKey, input);
+      if (idem.cached) {
+        sendSuccess(res, { appointment: idem.cached, replayed: true }, 200);
+        return;
+      }
 
       if (user.role === 'PATIENT' && user.patientProfileId !== input.patientId) {
         throw new ForbiddenError('Patients can only book appointments for themselves');
@@ -109,6 +124,20 @@ appointmentsRouter.post(
       const endMs = Date.parse(input.scheduledEnd);
       if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs <= startMs) {
         throw new ConflictError('Appointment end time must be after start time');
+      }
+
+      if (
+        input.enforceScheduleWindow &&
+        !isWithinProviderSchedule(
+          provider.id,
+          input.scheduledStart,
+          input.scheduledEnd,
+          input.timezone,
+        )
+      ) {
+        throw new ConflictError(
+          'Requested slot is outside the provider active clinic schedule',
+        );
       }
 
       const hasOverlap = db.appointments.some((existing) => {
@@ -140,6 +169,7 @@ appointmentsRouter.post(
       };
 
       db.appointments.push(created);
+      idem.store(created);
 
       recordAuditEvent({
         actor: user,
@@ -177,9 +207,7 @@ appointmentsRouter.patch(
       }
 
       const parsed = updateAppointmentStatusSchema.parse(req.body);
-      if (appointment.status === 'COMPLETED' && parsed.status === 'CANCELLED') {
-        throw new ConflictError('Completed appointments cannot be cancelled');
-      }
+      assertAppointmentTransition(appointment.status, parsed.status);
 
       appointment.status = parsed.status;
 
@@ -193,7 +221,16 @@ appointmentsRouter.patch(
         requestId: res.locals.requestId,
       });
 
-      sendSuccess(res, { appointment });
+      const promotion =
+        parsed.status === 'CANCELLED'
+          ? promoteWaitlistOnCancellation(appointment, user, res.locals.requestId)
+          : {};
+
+      sendSuccess(res, {
+        appointment,
+        ...(promotion.promotedWaitlist ? { promotedWaitlist: promotion.promotedWaitlist } : {}),
+        ...(promotion.newAppointment ? { promotedAppointment: promotion.newAppointment } : {}),
+      });
     } catch (err) {
       next(err);
     }

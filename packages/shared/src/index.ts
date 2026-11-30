@@ -43,6 +43,8 @@ export const createAppointmentSchema = z.object({
   departmentId: z.string().trim().min(1, 'Department is required'),
   scheduledStart: z.string().datetime('Valid ISO datetime is required'),
   scheduledEnd: z.string().datetime('Valid ISO datetime is required'),
+  timezone: z.string().trim().min(1).max(64).default('UTC'),
+  enforceScheduleWindow: z.boolean().optional(),
   reason: z.string().trim().min(3, 'Reason must be at least 3 characters').max(200),
 });
 
@@ -346,3 +348,33 @@ export const createInvoiceSchema = z.object({
 });
 
 export type CreateInvoiceInput = z.infer<typeof createInvoiceSchema>;
+
+// =============================================================================
+// Assessment 07 — Appointment & Care Workflow Engine Contracts
+// =============================================================================
+
+export const createWaitlistEntrySchema = z.object({
+  patientId: z.string().trim().min(1, 'Patient ID is required'),
+  providerId: z.string().trim().min(1, 'Provider ID is required'),
+  departmentId: z.string().trim().min(1, 'Department ID is required'),
+  preferredDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'preferredDate must be YYYY-MM-DD'),
+  priority: z.enum(['ROUTINE', 'URGENT']).default('ROUTINE'),
+  reason: z.string().trim().min(3).max(200),
+});
+
+export type CreateWaitlistEntryInput = z.infer<typeof createWaitlistEntrySchema>;
+
+export interface WaitlistEntryView {
+  id: string;
+  patientId: string;
+  patientName: string;
+  providerId: string;
+  providerName: string;
+  departmentId: string;
+  preferredDate: string;
+  priority: 'ROUTINE' | 'URGENT';
+  reason: string;
+  status: 'WAITING' | 'PROMOTED' | 'CANCELLED';
+  promotedAppointmentId?: string;
+  createdAt: string;
+}

@@ -16,6 +16,7 @@ import {
   hasClinicalRelationshipAndConsent,
   recordAuditEvent,
 } from '../services/authorizationService';
+import { assertLabOrderTransition } from '../services/workflowEngine';
 
 export const labsRouter = Router();
 
@@ -155,6 +156,7 @@ labsRouter.patch(
       if (input.status === 'CANCELLED') {
         throw new ConflictError('Lab technicians cannot cancel clinical orders directly');
       }
+      assertLabOrderTransition(labOrder.status, input.status);
 
       labOrder.status = input.status;
 

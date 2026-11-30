@@ -15,6 +15,7 @@ import {
   hasClinicalRelationshipAndConsent,
   recordAuditEvent,
 } from '../services/authorizationService';
+import { assertPrescriptionTransition } from '../services/workflowEngine';
 
 export const prescriptionsRouter = Router();
 
@@ -149,9 +150,7 @@ prescriptionsRouter.patch(
       }
 
       const input = updatePrescriptionStatusSchema.parse(req.body);
-      if (rx.status === 'CANCELLED' && input.status === 'ACTIVE') {
-        throw new ConflictError('Cancelled prescriptions cannot be reactivated');
-      }
+      assertPrescriptionTransition(rx.status, input.status);
 
       rx.status = input.status;
       const encounter = db.encounters.find((e) => e.id === rx.encounterId);
