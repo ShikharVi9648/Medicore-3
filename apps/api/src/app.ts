@@ -2,6 +2,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env';
+import { getApiMetricsSnapshot } from './lib/metrics';
 import { sendSuccess } from './lib/response';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { requestContext } from './middleware/requestContext';
@@ -27,6 +28,19 @@ export function createApp() {
       status: 'ok',
       timestamp: new Date().toISOString(),
     });
+  });
+
+  app.get('/api/v1/ready', (_req, res) => {
+    sendSuccess(res, {
+      service: 'medicore-api',
+      ready: true,
+      storeMode: 'synthetic-in-memory',
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.get('/api/v1/metrics', (_req, res) => {
+    sendSuccess(res, getApiMetricsSnapshot());
   });
 
   app.use('/api/v1/auth', authRouter);
