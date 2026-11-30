@@ -24,3 +24,25 @@ services:
       - /tmp
     security_opt:
       - no-new-privileges:true
+
+  reverse_proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - medicore_edge
+
+volumes:
+  caddy_data:
+  caddy_config:
