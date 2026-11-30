@@ -1,5 +1,6 @@
 import { createApp } from './app';
 import { env } from './config/env';
+import { closeDbPool } from './db/pool';
 
 const app = createApp();
 
@@ -21,7 +22,8 @@ function shutdown(signal: string): void {
       message: `Received ${signal}, shutting down gracefully`,
     }),
   );
-  server.close(() => {
+  server.close(async () => {
+    await closeDbPool();
     process.exit(0);
   });
 }
