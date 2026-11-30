@@ -1,0 +1,26 @@
+services:
+  api:
+    ports: []
+    environment:
+      NODE_ENV: production
+      CORS_ORIGIN: ${PROD_WEB_URL:-https://medicore.example.com}
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    ports: []
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${PROD_API_URL:-https://medicore.example.com/api/v1}
+    security_opt:
+      - no-new-privileges:true
+
+  analytics:
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true

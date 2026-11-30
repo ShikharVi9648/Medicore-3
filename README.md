@@ -24,7 +24,7 @@ MediCore is structured as a modular monorepo covering all 15 hands-on assessment
 | 06 | FastAPI clinical analytics | Completed | [Assessment 06](./assessments/06-fastapi-clinical-analytics/README.md) |
 | 07 | Appointment and care workflow engine | Completed | [Assessment 07](./assessments/07-appointment-care-workflow-engine/README.md) |
 | 08 | Healthcare interoperability | Completed | [Assessment 08](./assessments/08-healthcare-interoperability/README.md) |
-| 09 | Docker healthcare environment | Planned | — |
+| 09 | Docker healthcare environment | Completed | [Assessment 09](./assessments/09-docker-healthcare-environment/README.md) |
 | 10 | Git and clinical change review | Planned | — |
 | 11 | Healthcare CI/CD | Planned | — |
 | 12 | Privacy and workflow testing | Planned | — |
